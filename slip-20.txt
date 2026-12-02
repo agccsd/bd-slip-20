@@ -1,0 +1,63 @@
+==================================================
+SLIP 20 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. Create a new directory called "input" and another called "output".
+hdfs dfs -mkdir /input
+hdfs dfs -mkdir /output
+
+b. Upload a file called "data.csv" to the "input" directory.
+hdfs dfs -put data.csv /input
+
+c. Copy the "data.csv" file to the "output" directory.
+hdfs dfs -cp /input/data.csv /output
+
+d. Rename the "data.csv" file in the "output" directory to "processed_data.csv".
+hdfs dfs -mv /output/data.csv /output/processed_data.csv
+
+
+2. Consider the Friends data set. Write a MapReduce program to find the person having maximum number of friends.
+from mrjob.job import MRJob
+
+class MaximumFriends(MRJob):
+    def mapper(self, _, line):
+        data = line.split(',')
+        name = data[1]
+        friends = int(data[3])
+        yield None, (friends, name)
+
+    def reducer(self, _, values):
+        maximum = max(values)
+        yield maximum[1], maximum[0]
+
+if __name__ == '__main__':
+    MaximumFriends.run()
+
+
+3. Solve the following using Pig:
+Write PIG script for the following:
+Consider the employee.csv file in the format (eno, ename, salary, dept, age).
+
+a. Load a file "employee.csv".
+emp = LOAD 'employee.csv' USING PigStorage(',')
+AS (eno:int, ename:chararray, salary:float, dept:chararray, age:int);
+DUMP emp;
+
+b. Display all employees of Computer Department.
+computer = FILTER emp BY dept == 'ComputerDepartment';
+DUMP computer;
+
+c. Dump all employees whose age is less than 30.
+young = FILTER emp BY age < 30;
+DUMP young;
+
+d. Group the above relation by department.
+grouped = GROUP emp BY dept;
+DUMP grouped;
+
+e. Dump employee having maximum age for each department.
+grouped = GROUP emp BY dept;
+max_age = FOREACH grouped
+GENERATE group AS Department, MAX(emp.age) AS Maximum_Age;
+DUMP max_age;
